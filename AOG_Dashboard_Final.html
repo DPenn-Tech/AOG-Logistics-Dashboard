@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automated AOG Logistics Tracking System Dashboard</title>
+    <style>
+        :root {
+            /* SharePoint / Republic Airways Brand Colors */
+            --sp-navy: #00245D;
+            --sp-blue: #0078D4;
+            --text-primary: #323130;
+            --text-secondary: #605E5C;
+            --bg-body: #F3F2F1;
+            --bg-white: #FFFFFF;
+            --border-light: #EDEBE9;
+            --border-medium: #C8C6C4;
+            
+            /* Status Colors */
+            --status-ron-bg: #FFF4CE;
+            --status-ron-text: #975A16;
+            --status-crit-bg: #FDE7E9;
+            --status-crit-text: #A80000;
+            --status-aog-bg: #DFF6DD;
+            --status-aog-text: #107C41;
+            
+            /* Logistics Mode Colors */
+            --mode-air: #004B87;
+            --mode-ground: #A44200;
+        }
+
+        body { 
+            font-family: 'Segoe UI', 'Segoe UI Web (West European)', -apple-system, sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            background-color: var(--bg-body); 
+            color: var(--text-primary); 
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* 1. M365 Corporate Suite Header */
+        .sp-suite-bar {
+            background-color: var(--sp-navy);
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            color: white;
+        }
+
+        .sp-left-suite {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .app-launcher {
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px;
+        }
+        
+        .brand-text {
+            font-weight: 600;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-text span {
+            font-weight: 400;
+            font-size: 16px;
+            padding-left: 12px;
+        }
+
+        .sp-search-bar {
+            background-color: white;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            width: 400px;
+            height: 32px;
+            padding: 0 12px;
+        }
+
+        .sp-search-bar input {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-family: 'Segoe UI';
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .sp-search-bar input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .sp-right-suite {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        /* 2. SharePoint Site Navigation (White Bar) */
+        .sp-site-nav {
+            background-color: var(--bg-white);
+            border-bottom: 1px solid var(--border-medium);
+            padding: 0 24px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .sp-site-nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 14px;
+            line-height: 44px;
+        }
+
+        .sp-site-nav a:hover {
+            color: var(--sp-blue);
+        }
+
+        .nav-active {
+            border-bottom: 2px solid var(--sp-blue);
+            color: var(--sp-blue) !important;
+            font-weight: 600;
+        }
+
+        /* 3. Main Page Layout (Web Parts Container) */
+        .sp-page-content {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        .sp-page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .sp-page-title {
+            font-size: 28px;
+            font-weight: 300;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .sp-action-btn {
+            background-color: transparent;
+            border: 1px solid var(--border-medium);
+            color: var(--text-primary);
+            padding: 6px 16px;
+            border-radius: 2px;
+            font-size: 14px;
+            font-family: 'Segoe UI';
+            cursor: pointer;
+        }
+
+        .sp-action-btn:hover {
+            background-color: var(--bg-body);
+        }
+
+        /* 4. SharePoint Web Part (Card Style) */
+        .sp-web-part {
+            background-color: var(--bg-white);
+            border: 1px solid var(--border-light);
+            box-shadow: 0 1.6px 3.6px 0 rgba(0,0,0,0.132), 0 0.3px 0.9px 0 rgba(0,0,0,0.108);
+            margin-bottom: 32px;
+            border-radius: 2px;
+        }
+
+        .sp-wp-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sp-wp-title {
+            font-size: 18px;
+            font-weight: 400;
+            margin: 0;
+        }
+
+        .sp-toolbar {
+            display: flex;
+            gap: 16px;
+            font-size: 14px;
+        }
+        
+        .sp-toolbar-item {
+            color: var(--sp-blue);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* 5. Modern SharePoint List Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-weight: 400;
+            text-align: left;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        th:hover {
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        td {
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+        }
+
+        tr:hover:not(.sp-group-header) {
+            background-color: var(--bg-body);
+        }
+
+        .selected-row {
+            background-color: #F3F9FD;
+        }
+
+        .selected-row td:first-child {
+            border-left: 3px solid var(--sp-blue);
+        }
+
+        /* SharePoint Native Grouping Header Styles */
+        .sp-group-header {
+            background-color: var(--bg-white);
+            border-bottom: 1px solid var(--border-light);
+            cursor: pointer;
+        }
+        
+        .sp-group-header td {
+            padding: 12px 20px;
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 400;
+        }
+        
+        .sp-group-header:hover {
+            background-color: #F8F8F8;
+        }
+        
+        .sp-group-icon {
+            display: inline-block;
+            margin-right: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            transform: scaleY(0.7);
+        }
+        
+        .sp-group-count {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-left: 8px;
+        }
+        
+        /* Indent items that fall under a group header */
+        .sp-grouped-item td:first-child {
+            padding-left: 42px;
+        }
+
+        /* 6. Status Badges & Tokens */
+        .status-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-aog { background-color: var(--status-aog-bg); color: var(--status-aog-text); }
+        .badge-crit { background-color: var(--status-crit-bg); color: var(--status-crit-text); }
+        .badge-ron { background-color: var(--status-ron-bg); color: var(--status-ron-text); }
+
+        .token-box {
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            display: inline-block;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .token-air {
+            background-color: #F0F6FA;
+            color: var(--mode-air);
+            border-color: #CDE6F7;
+        }
+
+        .token-ground {
+            background-color: #FFF4CE;
+            color: var(--mode-ground);
+            border-color: #FDE7A9;
+        }
+
+        .token-box:hover {
+            filter: brightness(0.95);
+        }
+        
+        .text-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Microsoft 365 Suite Header -->
+    <header class="sp-suite-bar">
+        <div class="sp-left-suite">
+            <div class="app-launcher">⋮⋮⋮</div>
+            <div class="brand-text">
+                ✈ Republic Airways <span>SharePoint</span>
+            </div>
+        </div>
+        <div class="sp-search-bar">
+            <span style="color: var(--text-secondary); margin-right: 8px;">🔍</span>
+            <input type="text" placeholder="Search this site">
+        </div>
+        <div class="sp-right-suite">
+            <span>David Pennington</span>
+            <div style="background-color: #0078D4; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-weight: 600;">DP</div>
+        </div>
+    </header>
+
+    <!-- Native SharePoint Navigation -->
+    <nav class="sp-site-nav">
+        <a href="#" class="nav-active">Supply Chain</a>
+        <a href="#">Home</a>
+        <a href="#">Departments ⌄</a>
+        <a href="#">Quick Reference ⌄</a>
+        <a href="#">Travel ⌄</a>
+        <a href="#">Safety Links ⌄</a>
+        <a href="#">Associate Directory</a>
+    </nav>
+
+    <!-- Main SharePoint Content Area -->
+    <main class="sp-page-content">
+        
+        <div class="sp-page-header">
+            <h1 class="sp-page-title">Automated AOG Logistics Tracking System</h1>
+            <button class="sp-action-btn">Return to Inside AOG Home</button>
+        </div>
+
+        <!-- Web Part 1: Active AOG Queue (Grouped View) -->
+        <div class="sp-web-part">
+            <div class="sp-wp-header">
+                <h2 class="sp-wp-title">Active AOG Queue</h2>
+                <div class="sp-toolbar">
+                    <span class="sp-toolbar-item">➕ New Item</span>
+                    <span class="sp-toolbar-item">⚙️ Edit View</span>
+                    <span class="sp-toolbar-item">📥 Export to Excel</span>
+                </div>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 170px;">MR Reference ⌄</th>
+                        <th style="width: 120px;">Priority ⌄</th>
+                        <th>Required Material List ⌄</th>
+                        <th style="width: 160px;">Category ⌄</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Group 1: 204HQ -->
+                    <tr class="sp-group-header">
+                        <td colspan="4">
+                            <span class="sp-group-icon">▼</span> Tail Number: <strong>204HQ</strong> (SDF-HNGR) <span class="sp-group-count">1</span>
+                        </td>
+                    </tr>
+                    <tr class="sp-grouped-item">
+                        <td>MR-148102-2026</td>
+                        <td><span class="status-badge badge-aog">AOG</span></td>
+                        <td>SEAT ASSY (Qty: 1)</td>
+                        <td>Repairable</td>
+                    </tr>
+
+                    <!-- Group 2: 763YX (Selected) -->
+                    <tr class="sp-group-header">
+                        <td colspan="4" style="border-left: 3px solid var(--sp-blue);">
+                            <span class="sp-group-icon">▼</span> Tail Number: <strong>763YX</strong> (PIT-HNGR) <span class="sp-group-count">3</span>
+                        </td>
+                    </tr>
+                    <tr class="selected-row sp-grouped-item">
+                        <td>MR-147856-2026</td>
+                        <td><span class="status-badge badge-crit">Critical</span></td>
+                        <td>BS ANTENNA (Qty: 1)</td>
+                        <td>Rotable</td>
+                    </tr>
+                    <tr class="selected-row sp-grouped-item">
+                        <td>MR-147857-2026</td>
+                        <td><span class="status-badge badge-crit">Critical</span></td>
+                        <td>GASKET SEAL (Qty: 1)</td>
+                        <td>Consumable</td>
+                    </tr>
+                    <tr class="selected-row sp-grouped-item">
+                        <td>MR-147858-2026</td>
+                        <td><span class="status-badge badge-crit">Critical</span></td>
+                        <td>MOUNTING SCREWS (Qty: 10)</td>
+                        <td>Consumable</td>
+                    </tr>
+
+                    <!-- Group 3: 839YX -->
+                    <tr class="sp-group-header">
+                        <td colspan="4">
+                            <span class="sp-group-icon">▼</span> Tail Number: <strong>839YX</strong> (CLT-STN) <span class="sp-group-count">1</span>
+                        </td>
+                    </tr>
+                    <tr class="sp-grouped-item">
+                        <td>MR-149902-2026</td>
+                        <td><span class="status-badge badge-ron">RON</span></td>
+                        <td>WEATHER RADAR UNIT (Qty: 1)</td>
+                        <td>Rotable</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Web Part 2: Routing Streams Matrix -->
+        <div class="sp-web-part">
+            <div class="sp-wp-header">
+                <h2 class="sp-wp-title">Fleet Logistics and Transit Mapping Output</h2>
+                <div style="font-size: 13px; color: var(--text-secondary);">
+                    Filtered to match Selection: <strong>Tail 763YX (PIT)</strong>
+                </div>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 200px;">Target Case(s) ⌄</th>
+                        <th style="width: 140px;">Logistics Mode ⌄</th>
+                        <th>Standardized System Routing String (Click to Copy)</th>
+                        <th style="width: 240px;">Efficiency Profile ⌄</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Route Token for Case 1: Straight LGA to SDF -->
+                    <tr>
+                        <td><strong>MR-148102-2026</strong><span class="text-meta">SDF Routing</span></td>
+                        <td>✈️ Air COMAT</td>
+                        <td>
+                            <div class="token-box token-air" title="Click to copy token">LGA>SDF via COMAT RPA4412 ETD 0915 [MAT5] ETA 1120 [A02] A/C 204HQ</div>
+                        </td>
+                        <td><strong style="color: var(--mode-air);">Direct Air Segment</strong><span class="text-meta">LINE ──► HNGR</span></td>
+                    </tr>
+
+                    <!-- Route Token for Case 2 & 3: Consolidated Shipment via OnTrac -->
+                    <tr>
+                        <td style="padding-top: 16px; padding-bottom: 16px;">
+                            <strong>MR-147856-2026</strong> <span style="font-size: 12px; color: var(--text-secondary);">(Antenna)</span><br>
+                            <div style="margin-top: 6px;"><strong>MR-147857-2026</strong> <span style="font-size: 12px; color: var(--text-secondary);">(Gasket)</span></div>
+                        </td>
+                        <td>🚛 Courier (Primary)</td>
+                        <td>
+                            <div class="token-box token-ground" title="Click to copy token">IND>PIT via ONTRAC COURIER ETD 0835 ETA 1530 ARRIVES AT HANGAR</div>
+                        </td>
+                        <td><strong style="color: var(--mode-ground);">Consolidated Ground Transit</strong><span class="text-meta">Moves Antenna & Gasket via OnTrac</span></td>
+                    </tr>
+                    
+                    <!-- Route Token for Case 4: Screws to PIT (Air COMAT Segment) -->
+                    <tr>
+                        <td><strong>MR-147858-2026</strong> <span style="font-size: 12px; color: var(--text-secondary);">(Screws)</span></td>
+                        <td>✈️ Air COMAT</td>
+                        <td>
+                            <div class="token-box token-air" title="Click to copy token">ORD>PIT via COMAT RPA4682 ETD 1115 [G14] ETA 1240 [B02] A/C 748RW</div>
+                        </td>
+                        <td><strong style="color: var(--mode-air);">Split Leg 2: Air COMAT</strong><span class="text-meta">Moves Screws from ORD Line</span></td>
+                    </tr>
+
+                    <!-- Route Token for Case 5: Mesa COMAT to CLT -->
+                    <tr>
+                        <td><strong>MR-149902-2026</strong><span class="text-meta">CLT Routing</span></td>
+                        <td>✈️ Air COMAT</td>
+                        <td>
+                            <div class="token-box token-air" title="Click to copy token">IAD>CLT via COMAT ASH1234 ETD 1020 [GATE B11] ETA 1145 [GATE C04] A/C 839YX</div>
+                        </td>
+                        <td><strong style="color: var(--mode-air);">Mesa Air Segment</strong><span class="text-meta">HNGR ──► OUTSTATION</span></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="padding: 12px 20px; font-size: 12px; color: var(--text-secondary); border-top: 1px solid var(--border-light); background-color: #FAFAFA; display: flex; justify-content: space-between;">
+                <span>Displaying verified multi-modal routing matrices.</span>
+                <span>Background Ramco Harvesting: <strong style="color: #107C41;">🟢 ACTIVE</strong></span>
+            </div>
+        </div>
+
+    </main>
+
+</body>
+</html>

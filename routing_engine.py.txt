@@ -1,0 +1,32 @@
+import pandas as pd
+from datetime import datetime, timedelta
+
+# Standard road-mileage baseline hours between internal hangars
+BASE_HIGHWAY_HOURS = {
+    ("KIND", "KSDF"): 2.0,  # IND to SDF (I-65 Corridor)
+    ("KCMH", "KSDF"): 3.5,  # CMH to SDF
+    ("KPIT", "KSDF"): 6.0,  # PIT to SDF
+}
+
+def evaluate_intermodal_routing_with_buffer(origin_hngr, destination_hngr, next_best_flight_eta):
+    now = datetime.now()
+    route = (origin_hngr, destination_hngr)
+    
+    if route in BASE_HIGHWAY_HOURS:
+        # Fetch raw drive duration and append the mandatory 1-hour logistics overhead buffer
+        highway_time = BASE_HIGHWAY_HOURS[route]
+        logistics_buffer = 1.0  # 30 mins pick-up preparation + 30 mins drop-off delivery
+        total_ground_duration = highway_time + logistics_buffer
+        
+        estimated_ground_arrival = now + timedelta(hours=total_ground_duration)
+        
+        # Compare padded ground arrival against the absolute next flight option
+        if estimated_ground_arrival < next_best_flight_eta:
+            return {
+                "recommendation": "🚛 COMAT GROUND HOT-SHOT OPTIMAL",
+                "is_ground_optimal": True,
+                "total_transit_hours": total_ground_duration,
+                "token_string": f"{origin_hngr[1:]}>{destination_hngr[1:]} via HOTSHOT GROUND COURIER (PADDED) ETD {now.strftime('%H%M')} ETA {estimated_ground_arrival.strftime('%H%M')}"
+            }
+            
+    return {"recommendation": "✈️ FLIGHTAWARE COMAT AIR OPTIMAL", "is_ground_optimal": False}
